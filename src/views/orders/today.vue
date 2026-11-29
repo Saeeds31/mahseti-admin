@@ -55,8 +55,10 @@
           <div class="col-12 col-sm-6 col-md-2">
             <select v-model="filters.shipping_id" @change="getOrders" class="form-select">
               <option value="">همه روش های ارسال</option>
-              <option value="2">پیک موتوری</option>
-              <option value="3">تحویل حضوری</option>
+              <option value="تیپاکس">تیپاکس</option>
+              <option value="پست پیشتاز">پست پیشتاز</option>
+              <option value="ارسال با پیک در گرگان">پیک موتوری</option>
+              <option value="تحویل حضوری از فروشگاه">تحویل حضوری</option>
             </select>
           </div>
         </div>
