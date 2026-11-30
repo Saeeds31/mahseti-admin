@@ -227,6 +227,7 @@
             <table class="table table-bordered">
               <thead>
                 <tr>
+                  <th>نمایش </th>
                   <th v-for="attributeId in attributesWithValues" :key="attributeId">
                     {{ attrName(attributeId) }}
                   </th>
@@ -238,7 +239,17 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="variant in variantCombinations" :key="variant.uid">
+                <tr v-for="variant in variantCombinations" :key="variant.uid"
+                  :class="{ 'table-warning': variant.show_front === false }">
+                  <td>
+                    <div class="col-md-12 mb-3 d-flex align-items-center justify-content-center h-100">
+                      <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" :id="'show_front_' + variant.uid"
+                          v-model="variant.show_front" />
+                     
+                      </div>
+                    </div>
+                  </td>
                   <td v-for="(AV, idx) in variant.values" :key="idx">
                     {{ AV ? AV.value : '' }}
                   </td>
@@ -453,6 +464,7 @@ function generateCombinations() {
           discount_type: '',
           price: '',
           stock: '',
+          show_front: true,
           values: values.map((v) => ({ id: v.id, value: v.value })),
         }
       })
@@ -613,6 +625,7 @@ async function loadProduct() {
         discount_end_at: v.discount_end_at,
         discount_type: v.discount_type,
         stock: v.stock,
+        show_front: v.show_front !== undefined ? Boolean(v.show_front) : true,
         values: v.values.map((val) => ({ id: val.id, value: val.value })),
       })
     })
@@ -773,6 +786,7 @@ async function saveStep2() {
     formData.append(`variants[${index}][discount_start_at]`, v.discount_start_at ?? '')
     formData.append(`variants[${index}][discount_end_at]`, v.discount_end_at ?? '')
     formData.append(`variants[${index}][discount_type]`, v.discount_type ?? "")
+    formData.append(`variants[${index}][show_front]`, v.show_front ? 1 : 0)
     v.values.forEach((AV) => {
       if (AV && AV.id) formData.append(`variants[${index}][values][]`, AV.id)
     })
