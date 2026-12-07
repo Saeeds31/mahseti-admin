@@ -246,7 +246,7 @@
                       <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" :id="'show_front_' + variant.uid"
                           v-model="variant.show_front" />
-                     
+
                       </div>
                     </div>
                   </td>
@@ -654,14 +654,17 @@ function imagesLoaded(files) {
   form.value.images = files.map((f) => f.file)
 }
 function imageDeleted(fileRecord, removeFn) {
+  let adddress = 'https://api.mahseti.shop/storage_public/'
+  let finded = product.value.images.find((img) => adddress + img.path == fileRecord.urlValue)
   // اگه عکس از تصاویر قدیمی (دارای id) بود، برای حذف سمت سرور علامت بزن
-  if (fileRecord.id) {
-    deletedImages.value.push(fileRecord.id)
+  if (finded) {
+    deletedImages.value.push(finded.id)
   } else {
     // عکس تازه‌آپلودشده‌ای که هنوز سیو نشده، فقط از لیست ارسال خارج می‌شه
     form.value.images = form.value.images.filter((f) => f !== fileRecord.file)
   }
-  removeFn()
+  if (removeFn)
+    removeFn()
 }
 
 // آپلودر تصویر اصلی (تکی)
@@ -685,7 +688,8 @@ function onMainVideoChange() {
 function mainVideoRemoved(_, removeFn) {
   mainVideoChanged.value = true
   form.value.video = ''
-  removeFn()
+  if (removeFn)
+    removeFn()
 }
 
 async function saveStep1() {
@@ -761,19 +765,7 @@ async function saveStep1() {
 
 async function saveStep2() {
   errors.value.step2 = {}
-
-  if (!variantCombinations.value.length) {
-    toast.warning('هیچ تنوعی برای ذخیره وجود ندارد')
-    return
-  }
-
   const validVariants = variantCombinations.value.filter((v) => v.values && v.values.length > 0)
-
-  if (!validVariants.length) {
-    toast.warning('هیچ ترکیب معتبری برای ذخیره وجود ندارد')
-    return
-  }
-
   const formData = new FormData()
   formData.append('product_id', product.value.id)
 
