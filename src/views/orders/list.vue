@@ -24,6 +24,7 @@
               <span>پرینت ({{ selectedOrders.length }})</span>
             </button>
 
+
             <router-link to="/orders/create" class="btn btn-primary add-btn">
               <i class="bi bi-plus"></i>
               <span>افزودن سفارش</span>
@@ -161,6 +162,12 @@
               <i class="bi bi-arrow-counterclockwise"></i>
               <span>حذف فیلترها</span>
             </button>
+            <button v-if="selectedOrders.length > 0" @click="bulkSendToAnipo" :disabled="sendingToAnipo"
+              class="filter-btn-bc btn btn-warning btn-sm">
+              <span v-if="sendingToAnipo" class="spinner-border spinner-border-sm me-1"></span>
+              <i v-else class="bi bi-truck"></i>
+              ارسال به آنی‌پو ({{ selectedOrders.length }})
+            </button>
           </div>
         </div>
       </div>
@@ -198,10 +205,10 @@
                     <th>وضعیت سفارش</th>
                     <th>وضعیت پرداخت</th>
                     <th>روش پرداخت</th>
-                    <th> دگاه پرداخت</th>
-
+                    <th> درگاه پرداخت</th>
                     <th>زمان سفارش</th>
                     <th>زمان بروزرسانی</th>
+                    <th>کد رهگیری</th>
                     <th style="width: 120px;">عملیات</th>
                   </tr>
                 </thead>
@@ -238,7 +245,12 @@
 
                     <td class="date-cell">{{ new Date(order.created_at).toLocaleString('fa') }}</td>
                     <td class="date-cell">{{ new Date(order.updated_at).toLocaleDateString('fa') }}</td>
-
+                    <td>
+                      <template v-if="order.anipo_order?.anipo_barcode">
+                        <span class="text-monospace small">{{ order.anipo_order.anipo_barcode }}</span>
+                      </template>
+                      <span v-else class="text-muted small">—</span>
+                    </td>
                     <td>
                       <div class="d-flex flex-wrap gap-1 justify-content-center">
                         <router-link :to="`/orders/${order.id}`" class="btn btn-sm btn-info" title="مشاهده">
@@ -325,6 +337,15 @@
                     <span class="info-label">بروزرسانی:</span>
                     <span class="info-value date-value">{{ new Date(order.updated_at).toLocaleDateString('fa') }}</span>
                   </div>
+
+                  <div class="info-row">
+                    <i class="bi bi-barcode"></i>
+                    <span class="info-label">کد رهگیری:</span>
+                    <template v-if="order.anipo_order?.anipo_barcode">
+                      <span class="info-value date-value">{{ order.anipo_order.anipo_barcode }}</span>
+                    </template>
+                    <span v-else class="info-value date-value">—</span>
+                  </div>
                 </div>
 
                 <div class="order-card-actions">
@@ -356,11 +377,13 @@ import { ref, onMounted, onUnmounted, computed } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import axios from "axios";
 import { useAdmin } from '@/stores/modules/admin';
-
+import { toast } from "vue3-toastify"
+import "vue3-toastify/dist/index.css"
 const router = useRouter();
 const route = useRoute();
 const store = useAdmin();
 const checkPermission = store.checkPermission;
+const sendingToAnipo = ref(false)
 
 const orders = ref({ data: [] });
 const loading = ref(false);
@@ -681,6 +704,39 @@ const paymentMethodText = (method) => {
   return map[method] ?? method;
 };
 
+const bulkSendToAnipo = async () => {
+  if (selectedOrders.value.length === 0) {
+    toast.warning('لطفاً حداقل یک سفارش را انتخاب کنید.')
+    return
+  }
+
+  if (!confirm(`${selectedOrders.value.length} سفارش به آنی‌پو ارسال شود؟`)) {
+    return
+  }
+
+  sendingToAnipo.value = true
+  try {
+    const { data } = await axios.post('/anipo/orders/send', {
+      order_ids: selectedOrders.value,
+    })
+
+    if (data.success) {
+      toast.success(data.message || 'همه سفارش‌ها با موفقیت ارسال شدند')
+    } else {
+      toast.warning(data.message || 'بعضی سفارش‌ها ارسال نشدند')
+      if (data.failed?.length) {
+        console.warn('Failed orders:', data.failed)
+      }
+    }
+
+    selectedOrders.value = []
+    await getOrders(currentPage.value)
+  } catch (e) {
+    toast.error(e.response?.data?.message || 'خطا در ارسال به آنی‌پو')
+  } finally {
+    sendingToAnipo.value = false
+  }
+}
 onMounted(async () => {
   await getProvinces();
   loadFiltersFromUrl();
@@ -821,6 +877,19 @@ onUnmounted(() => {
   transition: all 0.3s;
 }
 
+.filter-btn-bc {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-weight: 600;
+  padding: 8px 20px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #77be1a, #ecfd00);
+  border: none;
+  transition: all 0.3s;
+}
 .filter-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
