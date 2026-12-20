@@ -450,6 +450,11 @@ const routes = [
     path: "/campaigns/:id/report",
     component: () => import("@/views/campaigns/CampaignReport.vue"),
   },
+  {
+    path: "/products/activity-logs",
+    name: "product-activity-logs",
+    component: () => import("@/views/products/Product/productActivityLogs.vue"),
+  },
   { path: "/:pathMatch(.*)*", redirect: "/dashboard" },
 ];
 const router = createRouter({
