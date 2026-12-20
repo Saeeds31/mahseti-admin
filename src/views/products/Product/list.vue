@@ -123,6 +123,11 @@
                         <span>زباله‌دان</span>
                       </button>
                     </template>
+                    <router-link :to="{ name: 'product-activity-logs', query: { product_id: product.id } }"
+                      class="btn btn-sm btn-info">
+                      <i class="bi bi-clock-history"></i>
+                      <span>تاریخچه</span>
+                    </router-link>
                   </td>
                 </tr>
               </tbody>
@@ -206,6 +211,11 @@
                     <span>زباله‌دان</span>
                   </button>
                 </template>
+                <router-link :to="{ name: 'product-activity-logs', query: { product_id: product.id } }"
+                  class="btn btn-sm btn-info">
+                  <i class="bi bi-clock-history"></i>
+                  <span>تاریخچه</span>
+                </router-link>
               </div>
             </div>
           </div>
