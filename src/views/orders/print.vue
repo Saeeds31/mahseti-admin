@@ -430,7 +430,7 @@ const orderIds = ref([]);
 const printType = ref('full');
 function getSubTotal(order) {
     if (!order) return 0;
-    let childs = order.child_orders ? order.child_orders.filter(o => o.status == "paid") : [];
+    let childs = order.child_orders ? order.child_orders.filter(o => o.payment_status == "paid") : [];
     let childTotal = childs.reduce((a, b) => {
         return a + b.subtotal
     }, 0)
@@ -438,7 +438,7 @@ function getSubTotal(order) {
 }
 function getSubDiscount(order) {
     if (!order) return 0;
-    let childs = order.child_orders ? order.child_orders.filter(o => o.status == "paid") : [];
+    let childs = order.child_orders ? order.child_orders.filter(o => o.payment_status == "paid") : [];
     let childTotal = childs.reduce((a, b) => {
         let dis = b.discount_amount;
         if (b.campaign) {
@@ -451,7 +451,7 @@ function getSubDiscount(order) {
 
 function getShippingCost(order) {
     if (!order) return 0;
-    let childs = order.child_orders ? order.child_orders.filter(o => o.status == "paid") : [];
+    let childs = order.child_orders ? order.child_orders.filter(o => o.payment_status == "paid") : [];
     let childTotal = childs.reduce((a, b) => {
         return a + b.shipping_cost
     }, 0)
