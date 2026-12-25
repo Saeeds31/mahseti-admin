@@ -79,6 +79,12 @@ const routes = [
   },
 
   {
+    path: "/products/quick-create",
+    name: "product-quick-create",
+    component: () => import("@/views/products/Product/QuickProductCreate.vue"),
+  },
+
+  {
     path: "/products/specification/create",
     name: "products-specification-create",
     component: () => import("@/views/products/Specification/create.vue"),
